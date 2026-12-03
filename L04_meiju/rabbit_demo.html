@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鸡兔同笼 · 枚举法动画</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef2 55%, #eef6ff 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 40px;
+    color: #4a3b2a;
+  }
+
+  h1 { font-size: 28px; letter-spacing: 2px; margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: #9a8770; margin-bottom: 22px; }
+
+  /* ============ 题目卡 ============ */
+  .question {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(210, 160, 90, 0.18);
+    padding: 22px 26px;
+    margin-bottom: 20px;
+  }
+  .question .q-text { font-size: 18px; line-height: 1.8; }
+  .q-tags { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .tag {
+    background: #fff3d6;
+    border: 2px dashed #f0b95a;
+    border-radius: 14px;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* ============ 舞台 ============ */
+  .stage {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 12px 30px rgba(210, 160, 90, 0.18);
+    padding: 26px 26px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* 当前假设 */
+  .guess {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .guess-card {
+    width: 220px;
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+  }
+  .guess-card.rabbit { background: #fdeef2; border: 2px solid #f7c3d0; }
+  .guess-card.chicken { background: #eef4ff; border: 2px solid #bcd6f7; }
+  .guess-card .emoji { font-size: 34px; }
+  .guess-card .num { font-size: 26px; font-weight: 800; margin: 4px 0; }
+  .guess-card .foot { font-size: 14px; color: #8a7560; }
+
+  /* 图案区 */
+  .pen {
+    background: #faf6ec;
+    border: 2px dashed #d9c8a4;
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .pen-title { font-size: 15px; color: #9a8770; margin-bottom: 10px; }
+  .animal-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 40px;
+    align-items: center;
+  }
+  .animal-row + .animal-row { margin-top: 10px; }
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .unit .emoji { font-size: 22px; line-height: 1; }
+  .unit.small .emoji { font-size: 16px; }
+  .feet { display: flex; gap: 3px; }
+  .feet i { width: 4px; height: 6px; border-radius: 2px; display: block; }
+  .unit.rabbit .feet i { background: #d98a5a; }
+  .unit.chicken .feet i { background: #e8a33d; }
+  .unit.small .feet i { width: 3px; height: 5px; }
+
+  /* 脚数对比 */
+  .feet-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 17px;
+  }
+  .feet-calc {
+    background: #f4f0e6;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-family: "Consolas", monospace;
+    font-size: 16px;
+  }
+  .compare { font-weight: 800; font-size: 18px; }
+  .compare.wrong { color: #e06060; }
+  .compare.right { color: #35a853; }
+
+  /* 提示 */
+  .tip {
+    background: #fff3d6;
+    border: 2px dashed #f0b95a;
+    border-radius: 18px;
+    padding: 14px 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    text-align: center;
+    min-height: 54px;
+  }
+  .tip.done { background: #e8f7e6; border-color: #7cc97a; }
+
+  /* 结果 */
+  .result-box {
+    background: #2f2a3a;
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 22px;
+    text-align: center;
+    font-size: 18px;
+    min-height: 48px;
+  }
+  .result-box b { color: #ffd479; }
+
+  /* 代码 */
+  .code-box {
+    background: #2f2a3a;
+    border-radius: 16px;
+    padding: 14px 22px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 16px;
+    color: #d8d2e8;
+    line-height: 1.8;
+  }
+  .code-line { padding: 2px 10px; border-radius: 8px; transition: background 0.3s, color 0.3s; }
+  .code-line.active { background: #ffb84d; color: #2f2a3a; font-weight: 700; }
+
+  /* 按钮 */
+  .controls { margin-top: 22px; display: flex; gap: 16px; }
+  button {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+  #btnNext {
+    background: linear-gradient(135deg, #ff9a3d, #ff6f61);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(255, 120, 70, 0.35);
+  }
+  #btnNext:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+  #btnReset { background: #f1e8da; color: #6b573f; }
+
+  /* 背景装饰小脚印 */
+  .deco { position: fixed; font-size: 22px; opacity: 0.12; pointer-events: none; }
+  .deco.d1 { top: 12%; left: 6%; }
+  .deco.d2 { top: 30%; right: 8%; }
+  .deco.d3 { bottom: 18%; left: 10%; }
+  .deco.d4 { bottom: 10%; right: 6%; }
+</style>
+</head>
+<body>
+
+  <span class="deco d1">🐾</span>
+  <span class="deco d2">🐾</span>
+  <span class="deco d3">🐾</span>
+  <span class="deco d4">🐾</span>
+
+  <h1>🐔🐰 鸡兔同笼 · 枚举法</h1>
+  <p class="subtitle">一只一只试兔子的数量，直到脚数正好对上</p>
+
+  <div class="question">
+    <div class="q-text">笼子里关着鸡和兔，从上面数有 <b>35 个头</b>，从下面数有 <b>94 只脚</b>。鸡和兔各有几只？</div>
+    <div class="q-tags">
+      <div class="tag">头一共 35 个</div>
+      <div class="tag">脚一共 94 只</div>
+      <div class="tag">鸡 2 只脚 🐔</div>
+      <div class="tag">兔 4 只脚 🐰</div>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <!-- 当前假设 -->
+    <div class="guess">
+      <div class="guess-card rabbit">
+        <div class="emoji">🐰</div>
+        <div class="num" id="rabbitNum">兔 0 只</div>
+        <div class="foot">脚：4 × <span id="rabbitFeetN">0</span> = <span id="rabbitFeet">0</span> 只</div>
+      </div>
+      <div class="guess-card chicken">
+        <div class="emoji">🐔</div>
+        <div class="num" id="chickenNum">鸡 35 只</div>
+        <div class="foot">脚：2 × <span id="chickenFeetN">35</span> = <span id="chickenFeet">70</span> 只</div>
+      </div>
+    </div>
+
+    <!-- 图案围栏 -->
+    <div class="pen">
+      <div class="pen-title">🏠 笼子里的图案（每只动物一个头像）</div>
+      <div class="animal-row" id="rabbitRow"></div>
+      <div class="animal-row" id="chickenRow"></div>
+    </div>
+
+    <!-- 脚数对比 -->
+    <div class="feet-box">
+      <div class="feet-calc" id="feetCalc">4×0 + 2×35 = 70 只脚</div>
+      <div class="compare" id="compare">目标 94 只脚</div>
+    </div>
+
+    <div class="tip" id="tip">👋 从「兔子 0 只」开始试，点【下一步】枚举下一个方案～</div>
+
+    <div class="result-box" id="result">等待找到答案…</div>
+
+    <div class="code-box">
+      <div class="code-line" id="code0">for (兔 = 0; 兔 ≤ 35; 兔++) {</div>
+      <div class="code-line" id="code1">　　鸡 = 35 - 兔;</div>
+      <div class="code-line" id="code2">　　if (4×兔 + 2×鸡 == 94) 记下答案;</div>
+      <div class="code-line" id="code3">}</div>
+    </div>
+
+    <div class="controls">
+      <button id="btnNext">下一步 ➜</button>
+      <button id="btnReset">↺ 重置</button>
+    </div>
+  </div>
+
+<script>
+  const HEAD = 35;      // 总头数
+  const FOOT = 94;     // 总脚数
+
+  const rabbitNum = document.getElementById('rabbitNum');
+  const chickenNum = document.getElementById('chickenNum');
+  const rabbitFeetN = document.getElementById('rabbitFeetN');
+  const chickenFeetN = document.getElementById('chickenFeetN');
+  const rabbitFeet = document.getElementById('rabbitFeet');
+  const chickenFeet = document.getElementById('chickenFeet');
+  const rabbitRow = document.getElementById('rabbitRow');
+  const chickenRow = document.getElementById('chickenRow');
+  const feetCalc = document.getElementById('feetCalc');
+  const compare = document.getElementById('compare');
+  const tip = document.getElementById('tip');
+  const result = document.getElementById('result');
+  const btnNext = document.getElementById('btnNext');
+  const btnReset = document.getElementById('btnReset');
+  const codeLines = [
+    document.getElementById('code0'),
+    document.getElementById('code1'),
+    document.getElementById('code2'),
+    document.getElementById('code3'),
+  ];
+
+  let rabbit = 0;
+  let found = false;
+
+  // 画一排动物图案
+  function drawAnimals(row, emoji, count, feetCount, cls) {
+    row.innerHTML = '';
+    const small = count > 18;
+    for (let i = 0; i < count; i++) {
+      const u = document.createElement('div');
+      u.className = 'unit ' + cls + (small ? ' small' : '');
+      const e = document.createElement('span');
+      e.className = 'emoji';
+      e.textContent = emoji;
+      const f = document.createElement('div');
+      f.className = 'feet';
+      for (let k = 0; k < feetCount; k++) {
+        f.appendChild(document.createElement('i'));
+      }
+      u.appendChild(e);
+      u.appendChild(f);
+      row.appendChild(u);
+    }
+  }
+
+  function render() {
+    const chicken = HEAD - rabbit;
+    const rFeet = 4 * rabbit;
+    const cFeet = 2 * chicken;
+    const total = rFeet + cFeet;
+
+    rabbitNum.textContent = `兔 ${rabbit} 只`;
+    chickenNum.textContent = `鸡 ${chicken} 只`;
+    rabbitFeetN.textContent = rabbit;
+    chickenFeetN.textContent = chicken;
+    rabbitFeet.textContent = rFeet;
+    chickenFeet.textContent = cFeet;
+
+    drawAnimals(rabbitRow, '🐰', rabbit, 4, 'rabbit');
+    drawAnimals(chickenRow, '🐔', chicken, 2, 'chicken');
+
+    feetCalc.textContent = `4×${rabbit} + 2×${chicken} = ${total} 只脚`;
+
+    codeLines.forEach(c => c.classList.remove('active'));
+    codeLines[0].classList.add('active');
+    codeLines[1].classList.add('active');
+
+    if (total === FOOT) {
+      found = true;
+      compare.textContent = `✅ 正好 ${FOOT} 只脚！`;
+      compare.className = 'compare right';
+      tip.classList.add('done');
+      tip.textContent = `🎉 找到了！兔 ${rabbit} 只、鸡 ${chicken} 只，脚正好是 ${FOOT} 只！`;
+      result.innerHTML = `答案：🐰 兔 <b>${rabbit}</b> 只，🐔 鸡 <b>${chicken}</b> 只`;
+      codeLines[2].classList.add('active');
+      btnNext.disabled = true;
+    } else {
+      const diff = total - FOOT;
+      compare.textContent = diff > 0 ? `❌ 多了 ${diff} 只脚` : `❌ 少了 ${-diff} 只脚`;
+      compare.className = 'compare wrong';
+      tip.classList.remove('done');
+      tip.textContent = `试一下：兔 ${rabbit} 只、鸡 ${chicken} 只，脚一共 ${total} 只，和 ${FOOT} 对不上，再试下一个～`;
+      result.textContent = '等待找到答案…';
+    }
+  }
+
+  btnNext.addEventListener('click', () => {
+    if (found) return;
+    rabbit++;
+    render();
+  });
+
+  btnReset.addEventListener('click', () => {
+    rabbit = 0;
+    found = false;
+    btnNext.disabled = false;
+    tip.classList.remove('done');
+    render();
+    tip.textContent = '👋 从「兔子 0 只」开始试，点【下一步】枚举下一个方案～';
+  });
+
+  render();
+</script>
+</body>
+</html>

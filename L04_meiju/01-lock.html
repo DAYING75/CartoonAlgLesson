@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 三位密码锁 · 枚举入门</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% 15%, #3a4250 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, #2c333e 0%, transparent 45%),
+      linear-gradient(160deg, #2b3038 0%, #1a1d23 100%);
+    color: #f0e9db;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 16px 44px;
+  }
+  h1 { font-size: 27px; letter-spacing: 2px; margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: #a99e88; margin-bottom: 24px; }
+
+  .panel {
+    width: 100%; max-width: 520px;
+    background: linear-gradient(160deg, #4a4136 0%, #332d25 100%);
+    border: 3px solid #6b5d49; border-radius: 30px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.12);
+    padding: 30px 26px 26px;
+    display: flex; flex-direction: column; align-items: center; gap: 22px; position: relative;
+  }
+  .rivet { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #8a7a60; box-shadow: inset 0 2px 3px rgba(0,0,0,.4); }
+  .rivet.r1 { top: 14px; left: 16px; } .rivet.r2 { top: 14px; right: 16px; }
+  .rivet.r3 { bottom: 14px; left: 16px; } .rivet.r4 { bottom: 14px; right: 16px; }
+
+  .lock-emoji { font-size: 56px; line-height: 1; }
+
+  /* 拨轮 */
+  .wheels { display: flex; gap: 26px; }
+  .wheel {
+    width: 96px; border-radius: 18px;
+    background: linear-gradient(180deg, #221e18, #3a3228);
+    border: 3px solid #6b5d49;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .wheel.locked { border-color: #7cc97a; background: linear-gradient(180deg, #2f5a37, #3f7a49); }
+
+  .arrow {
+    width: 100%; text-align: center; cursor: pointer;
+    color: #c9bda4; font-size: 20px; padding: 8px 0;
+    transition: color .15s, background .15s;
+    user-select: none;
+  }
+  .arrow:hover { color: #ffb84d; background: rgba(255,184,77,.1); }
+  .arrow:disabled { opacity: .3; cursor: default; }
+
+  .digit-window {
+    width: 100%; padding: 10px 0; text-align: center;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .digit { font-size: 46px; font-weight: 800; line-height: 1; }
+  .wheel.locked .digit { color: #eaffea; }
+  .slot { font-size: 13px; color: #a99e88; padding: 6px 0; }
+
+  .info { display: flex; gap: 26px; font-size: 15px; color: #c9bda4; }
+  .info b { color: #ffd479; }
+
+  .feedback { font-size: 18px; font-weight: 800; min-height: 28px; text-align: center; }
+  .feedback.up { color: #7cc97a; }
+  .feedback.down { color: #ff8a8a; }
+  .feedback.win { color: #ffd479; }
+
+  .controls { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  button { border: none; border-radius: 999px; padding: 12px 26px; font-size: 17px; font-weight: 700; cursor: pointer; transition: transform .15s, opacity .2s; }
+  button:active { transform: scale(.96); }
+  #btnVerify { background: linear-gradient(135deg, #ffb84d, #ff8a3d); color: #332d25; }
+  #btnVerify:disabled { opacity: .4; cursor: not-allowed; }
+  #btnReset { background: #4a4136; color: #e0d3bd; border: 2px solid #6b5d49; }
+
+  .tip-box {
+    width: 100%; max-width: 520px; margin-top: 22px;
+    background: rgba(255,243,214,.1); border: 2px dashed #8a7a60; border-radius: 18px;
+    padding: 14px 18px; font-size: 15px; line-height: 1.7; text-align: center; color: #d8cdb4;
+  }
+</style>
+</head>
+<body>
+  <h1>🔐 三位密码锁</h1>
+  <p class="subtitle">拨动上下拨条调好三位数字，再一起验证对不对</p>
+
+  <div class="panel">
+    <span class="rivet r1"></span><span class="rivet r2"></span>
+    <span class="rivet r3"></span><span class="rivet r4"></span>
+    <div class="lock-emoji" id="lockEmoji">🔒</div>
+
+    <div class="wheels" id="wheels"></div>
+
+    <div class="info">
+      <span>当前密码：<b id="curGuess">0 0 0</b></span>
+      <span>验证：<b id="tries">0</b> 次</span>
+    </div>
+
+    <div class="feedback" id="feedback">拨动每位上下的拨条，调好三位数字，点「验证密码」～</div>
+
+    <div class="controls">
+      <button id="btnVerify">🔍 验证密码</button>
+      <button id="btnReset">🔄 换一把锁</button>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    💡 三位数字<b>一位一位拨好</b>，选齐后<b>一起验证</b>：不对就整体重来，改完再验。
+  </div>
+
+<script>
+  let answer, guess, tries, solved;
+  const wheelsEl = document.getElementById('wheels');
+  const feedback = document.getElementById('feedback');
+  const curGuessEl = document.getElementById('curGuess');
+  const triesEl = document.getElementById('tries');
+  const lockEmoji = document.getElementById('lockEmoji');
+  const btnVerify = document.getElementById('btnVerify');
+
+  function newGame() {
+    answer = [0, 0, 0].map(() => Math.floor(Math.random() * 10));
+    guess = [0, 0, 0];
+    tries = 0;
+    solved = false;
+    lockEmoji.textContent = '🔒';
+    feedback.className = 'feedback';
+    render();
+  }
+
+  function render() {
+    wheelsEl.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const w = document.createElement('div');
+      w.className = 'wheel' + (solved ? ' locked' : '');
+
+      const up = document.createElement('div');
+      up.className = 'arrow';
+      up.textContent = '▲';
+      up.disabled = solved;
+      up.addEventListener('click', () => {
+        if (solved) return;
+        guess[i] = (guess[i] + 1) % 10;
+        render();
+      });
+
+      const win = document.createElement('div');
+      win.className = 'digit-window';
+      win.innerHTML = `<div class="digit">${guess[i]}</div>`;
+
+      const down = document.createElement('div');
+      down.className = 'arrow';
+      down.textContent = '▼';
+      down.disabled = solved;
+      down.addEventListener('click', () => {
+        if (solved) return;
+        guess[i] = (guess[i] + 9) % 10;
+        render();
+      });
+
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.textContent = `第 ${i + 1} 位`;
+
+      w.appendChild(up);
+      w.appendChild(win);
+      w.appendChild(down);
+      w.appendChild(slot);
+      wheelsEl.appendChild(w);
+    }
+
+    curGuessEl.textContent = guess.join(' ');
+    triesEl.textContent = tries;
+    btnVerify.disabled = solved;
+  }
+
+  function verify() {
+    if (solved) return;
+    tries++;
+    const allRight = guess.every((g, i) => g === answer[i]);
+
+    if (allRight) {
+      solved = true;
+      lockEmoji.textContent = '🔓';
+      feedback.textContent = '🎉 密码正确，锁打开啦！';
+      feedback.className = 'feedback win';
+    } else {
+      feedback.textContent = '❌ 密码不对，再拨一拨试试～';
+      feedback.className = 'feedback down';
+    }
+    render();
+  }
+
+  document.getElementById('btnVerify').addEventListener('click', verify);
+  document.getElementById('btnReset').addEventListener('click', newGame);
+
+  newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>递推算法 · 选择题练习</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef2 55%, #eef6ff 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 16px 40px; color: #4a3b2a;
+  }
+  h1 { font-size: 27px; letter-spacing: 1px; margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: #9a8770; margin-bottom: 22px; }
+
+  .card {
+    width: 100%; max-width: 640px; background: #fff; border-radius: 26px;
+    box-shadow: 0 12px 30px rgba(210,160,90,.18); padding: 28px 26px;
+  }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .progress { font-size: 15px; color: #8a7560; font-weight: 700; }
+  .score-tag { font-size: 15px; color: #b39a78; }
+
+  .q-title { font-size: 19px; font-weight: 800; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .opt {
+    border: 2px solid #e8dcc4; border-radius: 16px; padding: 14px 18px;
+    font-size: 17px; text-align: left; cursor: pointer; background: #fff;
+    display: flex; gap: 12px; align-items: center; transition: all .15s;
+    font-family: inherit; color: #4a3b2a;
+  }
+  .opt .letter {
+    width: 28px; height: 28px; border-radius: 50%; background: #f1e8da;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
+  }
+  .opt:hover:not(:disabled) { border-color: #f0b95a; background: #fffaf0; }
+  .opt.selected { background: #fff3d6; border-color: #f0b95a; }
+  .opt.selected .letter { background: #f0b95a; color: #fff; }
+  .opt.correct { background: #e8f7e6; border-color: #7cc97a; }
+  .opt.correct .letter { background: #7cc97a; color: #fff; }
+  .opt.wrong { background: #ffeaea; border-color: #e06060; }
+  .opt.wrong .letter { background: #e06060; color: #fff; }
+  .opt:disabled { cursor: default; }
+
+  .explain {
+    margin-top: 18px; background: #fff3d6; border: 2px dashed #f0b95a;
+    border-radius: 16px; padding: 14px 18px; font-size: 16px; line-height: 1.7; display: none;
+  }
+  .explain.show { display: block; }
+
+  .controls { margin-top: 22px; display: flex; gap: 14px; justify-content: flex-end; flex-wrap: wrap; }
+  button {
+    border: none; border-radius: 999px; padding: 12px 24px; font-size: 16px;
+    font-weight: 700; cursor: pointer; transition: transform .15s, opacity .2s; font-family: inherit;
+  }
+  button:active { transform: scale(.96); }
+  #btnSubmit { background: linear-gradient(135deg, #ff9a3d, #ff6f61); color: #fff; }
+  #btnSubmit:disabled { opacity: .4; cursor: not-allowed; }
+  #btnNext { background: #f1e8da; color: #6b573f; }
+  #btnNext:disabled { opacity: .4; cursor: not-allowed; }
+
+  .result { text-align: center; padding: 20px 0; }
+  .result .big { font-size: 44px; margin-bottom: 10px; }
+  .result .score-text { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .result .comment { font-size: 16px; color: #8a7560; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <h1>📝 递推算法 · 选择题练习</h1>
+  <p class="subtitle">先点选一个答案，再点「提交答案」，选完会告诉你为什么</p>
+
+  <div class="card">
+    <div class="progress-row">
+      <span class="progress" id="progress">第 1 / 8 题</span>
+      <span class="score-tag" id="scoreTag">已答对 0 题</span>
+    </div>
+    <div id="quizArea"></div>
+    <div class="controls">
+      <button id="btnSubmit" disabled>提交答案</button>
+      <button id="btnNext" disabled>下一题 ➜</button>
+    </div>
+  </div>
+
+<script>
+  const QUIZ = [
+    {
+      q: "递推算法通常先做哪一步？",
+      options: ["凭感觉猜一个答案", "确定初始条件", "把所有数排序", "直接输出最大值"],
+      answer: 1,
+      explain: "递推三步走：先确定初始条件，再找递推关系式，最后从初始条件逐步计算后续值。"
+    },
+    {
+      q: "斐波那契数列的递推关系式是？",
+      options: ["F(n)=F(n-1)+F(n-2)", "F(n)=F(n-1)-F(n-2)", "F(n)=F(n-1)×F(n-2)", "F(n)=n"],
+      answer: 0,
+      explain: "斐波那契每一项都等于前两项之和：F(n)=F(n-1)+F(n-2)。"
+    },
+    {
+      q: "爬楼梯 F(1)=1，F(2)=2，那么 F(3) 等于多少？",
+      options: ["2", "3", "4", "5"],
+      answer: 1,
+      explain: "F(3)=F(2)+F(1)=2+1=3。"
+    },
+    {
+      q: "走到第 n 阶楼梯，最后一步只能走 1 阶或 2 阶，不可能来自哪一阶？",
+      options: ["第 n-1 阶", "第 n-2 阶", "第 n-3 阶"],
+      answer: 2,
+      explain: "最后一步走 1 阶来自 n-1 阶，走 2 阶来自 n-2 阶；一步不能跨 3 阶，所以不来自 n-3 阶。"
+    },
+    {
+      q: "蜜蜂路线从蜂房 m 爬到蜂房 n（m<n），路线数对应递推的哪一项？",
+      options: ["F(n-m+1)", "F(n+m)", "F(n×m)", "F(n)"],
+      answer: 0,
+      explain: "把起点 m 平移成起点，距离是 n-m，路线数就是递推的第 n-m+1 项 F(n-m+1)。"
+    },
+    {
+      q: "汉诺塔双塔问题，最少移动次数的递推式是？",
+      options: ["F(n)=F(n-1)+F(n-2)", "F(n)=2·F(n-1)+2", "F(n)=F(n-1)×2", "F(n)=2n"],
+      answer: 1,
+      explain: "先搬 n-1 对到 B，搬最大一对到 C（2 步），再搬 n-1 对到 C，所以 F(n)=2·F(n-1)+2。"
+    },
+    {
+      q: "过河卒棋盘上，某一格的路径数等于什么？",
+      options: ["上面一格 + 左边一格", "上面一格 × 左边一格", "右边一格 + 下面一格", "所有格子相加"],
+      answer: 0,
+      explain: "卒只能从上面或左边走过来，所以 f(i,j)=f(i-1,j)+f(i,j-1)。"
+    },
+    {
+      q: "递推法最主要的特点是什么？",
+      options: ["由前面已经算出的结果，推出后面的结果", "一定要用到随机数", "只能处理数字题目", "不需要初始条件"],
+      answer: 0,
+      explain: "递推就是从已知初始条件出发，用前后之间的关系一项一项往后推；每一步都依赖前面已算出的结果。"
+    }
+  ];
+
+  const letters = ["A", "B", "C", "D"];
+  let idx = 0;
+  let correct = 0;
+  let picked = null;
+  let submitted = false;
+
+  const quizArea = document.getElementById('quizArea');
+  const progress = document.getElementById('progress');
+  const scoreTag = document.getElementById('scoreTag');
+  const btnSubmit = document.getElementById('btnSubmit');
+  const btnNext = document.getElementById('btnNext');
+
+  function renderQuestion() {
+    submitted = false;
+    picked = null;
+    const item = QUIZ[idx];
+
+    progress.textContent = `第 ${idx + 1} / ${QUIZ.length} 题`;
+    scoreTag.textContent = `已答对 ${correct} 题`;
+    btnSubmit.disabled = true;
+    btnNext.disabled = true;
+
+    let html = `<div class="q-title">${item.q}</div><div class="options">`;
+    item.options.forEach((op, i) => {
+      html += `<button class="opt" data-i="${i}">
+        <span class="letter">${letters[i]}</span><span>${op}</span></button>`;
+    });
+    html += `</div><div class="explain" id="explain"></div>`;
+    quizArea.innerHTML = html;
+
+    quizArea.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (submitted) return;
+        picked = Number(btn.dataset.i);
+        quizArea.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+        btn.classList.add('selected');
+        btnSubmit.disabled = false;
+      });
+    });
+  }
+
+  function submit() {
+    if (submitted || picked === null) return;
+    submitted = true;
+    const item = QUIZ[idx];
+    const opts = quizArea.querySelectorAll('.opt');
+
+    opts.forEach((btn, k) => {
+      btn.disabled = true;
+      if (k === item.answer) btn.classList.add('correct');
+      if (k === picked && picked !== item.answer) btn.classList.add('wrong');
+    });
+
+    if (picked === item.answer) correct++;
+    scoreTag.textContent = `已答对 ${correct} 题`;
+
+    const explain = document.getElementById('explain');
+    explain.textContent = (picked === item.answer ? '✅ 答对啦！' : '❌ 再想想～ ') + item.explain;
+    explain.classList.add('show');
+
+    btnSubmit.disabled = true;
+    btnNext.disabled = false;
+    btnNext.textContent = idx === QUIZ.length - 1 ? '查看结果 🏁' : '下一题 ➜';
+  }
+
+  function renderResult() {
+    const pct = Math.round(correct / QUIZ.length * 100);
+    let comment;
+    if (pct === 100) comment = "满分！你已经把递推的思路摸得很透啦 🎉";
+    else if (pct >= 60) comment = "不错哦，再回顾一下做错的那几题就更稳了～";
+    else comment = "别灰心，回到前面的动画页面再玩一玩，思路会更清楚。";
+
+    quizArea.innerHTML = `
+      <div class="result">
+        <div class="big">🏁</div>
+        <div class="score-text">答对 ${correct} / ${QUIZ.length} 题</div>
+        <div class="comment">${comment}</div>
+      </div>`;
+    progress.textContent = "练习完成";
+    btnSubmit.style.display = 'none';
+    btnNext.style.display = 'none';
+  }
+
+  btnSubmit.addEventListener('click', submit);
+  btnNext.addEventListener('click', () => {
+    if (idx < QUIZ.length - 1) {
+      idx++;
+      renderQuestion();
+    } else {
+      renderResult();
+    }
+  });
+
+  renderQuestion();
+</script>
+</body>
+</html>

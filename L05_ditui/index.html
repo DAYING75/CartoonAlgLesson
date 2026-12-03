@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>递推算法 · 互动课程包</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef2 55%, #eef6ff 100%);
+    color: #4a3b2a;
+    padding: 34px 16px 50px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: 32px; letter-spacing: 2px; margin-bottom: 8px; }
+  header p { font-size: 16px; color: #9a8770; }
+
+  .intro {
+    background: #fff; border-radius: 22px; padding: 20px 24px;
+    box-shadow: 0 10px 24px rgba(210,160,90,.15);
+    font-size: 16px; line-height: 1.8; color: #6b573f; margin-bottom: 10px;
+  }
+  .intro b { color: #ff6f61; }
+  .steps { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .steps span {
+    background: #fff3d6; border: 2px dashed #f0b95a; border-radius: 12px;
+    padding: 6px 12px; font-size: 14px; font-weight: 700; color: #9a7420;
+  }
+
+  .section-title {
+    font-size: 20px; font-weight: 800; margin: 28px 0 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .tag {
+    font-size: 13px; font-weight: 700; color: #fff; border-radius: 999px; padding: 4px 12px;
+  }
+  .t-demo { background: #8f9bf0; }
+  .t-play { background: #ff9a3d; }
+  .t-test { background: #5cb85c; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+
+  .card {
+    background: #fff; border-radius: 22px; padding: 22px;
+    box-shadow: 0 10px 24px rgba(210,160,90,.15);
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(210,160,90,.25); }
+  .card .icon { font-size: 34px; }
+  .card .title { font-size: 19px; font-weight: 800; }
+  .card .desc { font-size: 14px; color: #8a7560; line-height: 1.7; flex: 1; }
+  .card a {
+    display: inline-block; text-align: center; text-decoration: none;
+    background: linear-gradient(135deg, #ff9a3d, #ff6f61); color: #fff;
+    border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 15px;
+  }
+  .card.demo a { background: #f1e8da; color: #6b573f; }
+  .card.test a { background: linear-gradient(135deg, #5cb85c, #3d9b57); }
+
+  footer { text-align: center; margin-top: 34px; font-size: 14px; color: #9a8770; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>➗ 递推算法 · 互动课程包</h1>
+    <p>0 代码动手操作 · 算法启蒙</p>
+  </header>
+
+  <div class="intro">
+    递推，就是从<b>已知的初始条件</b>出发，找到前后数量之间的关系，一步一步推出后面的结果。
+    每一个新结果，都由前面已经算出来的结果推得。
+    <div class="steps">
+      <span>① 确定初始条件</span>
+      <span>② 找到递推关系式</span>
+      <span>③ 从初始条件逐步计算后续值</span>
+    </div>
+  </div>
+
+  <!-- 第一部分：教师演示 -->
+  <div class="section-title">🎬 一、教师演示 <span class="tag t-demo">老师讲</span></div>
+  <div class="grid">
+    <div class="card demo">
+      <div class="icon">🐇</div>
+      <div class="title">兔子繁殖故事</div>
+      <div class="desc">点击「下一步」逐月展示兔子变化，先出现小兔子、长成大兔子，最后一起找出斐波那契隐藏规律。</div>
+      <a href="L05_ditui\rabbit_demo.html">打开页面 ➜</a>
+    </div>
+
+    <div class="card demo">
+      <div class="icon">📈</div>
+      <div class="title">递推与斐波那契</div>
+      <div class="desc">看斐波那契数列怎样由前两项相加推出。</div>
+      <a href="https://www.bilibili.com/video/BV1NqWW6zEpG/?spm_id_from=333.337.search-card.all.click&vd_source=2a28655741fb28edc8f258cc29166bf6">打开页面 ➜</a>
+    </div>
+
+    <div class="card demo">
+      <div class="icon">🌻</div>
+      <div class="title">大自然里的斐波那契</div>
+      <div class="desc">观看视频，观察花朵、松果、向日葵，找找藏在自然界中的斐波那契数列。</div>
+      <a href="https://www.bilibili.com/video/BV1BiWB6vE8F/?spm_id_from=333.337.search-card.all.click&vd_source=2a28655741fb28edc8f258cc29166bf6">打开页面 ➜</a>
+  
+    </div>
+  </div>
+  <!-- 第二部分：学生动手 -->
+  <div class="section-title">🎮 二、学生动手 <span class="tag t-play">学生练</span></div>
+  <div class="grid">
+    <div class="card">
+      <div class="icon">🪜</div>
+      <div class="title">爬楼梯</div>
+      <div class="desc">N 阶楼梯，一步上 1 阶或 2 阶。逐阶填出走法数，理解 F(n)=F(n-1)+F(n-2)。</div>
+      <a href="L05_ditui\stairs.html">打开页面 ➜</a>
+    </div>
+    <div class="card">
+      <div class="icon">🐝</div>
+      <div class="title">蜜蜂路线</div>
+      <div class="desc">蜜蜂从小号蜂房爬到相邻大号蜂房，逐格累加路线数，看看从 m 到 n 有几条路。</div>
+      <a href="L05_ditui\bee-route.html">打开页面 ➜</a>
+    </div>
+    <div class="card">
+      <div class="icon">🗼</div>
+      <div class="title">汉诺塔</div>
+      <div class="desc">待完善</div>
+      <a href="hanoi.html">打开页面 ➜</a>
+    </div>
+  </div>
+
+  <!-- 第三部分：练习题 -->
+  <div class="section-title">✏️ 三、练习题 <span class="tag t-test">测一测</span></div>
+  <div class="grid">
+    <div class="card test">
+      <div class="icon">📝</div>
+      <div class="title">选择题练习</div>
+      <div class="desc">单选递推概念与四个经典例题，选完即时判断对错并给出解析，最后统计得分。</div>
+      <a href="L05_ditui\stairs.html">打开页面 ➜</a>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

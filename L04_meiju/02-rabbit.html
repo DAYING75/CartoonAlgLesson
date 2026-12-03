@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 鸡兔同笼 · 动手摆一摆</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef2 55%, #eef6ff 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 16px 40px; color: #4a3b2a;
+  }
+  h1 { font-size: 27px; letter-spacing: 1px; margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: #9a8770; margin-bottom: 20px; }
+
+  .question {
+    width: 100%; max-width: 760px; background: #fff; border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(210,160,90,.18); padding: 20px 24px; margin-bottom: 18px;
+  }
+  .q-text { font-size: 18px; line-height: 1.8; }
+  .q-tags { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .tag { background: #fff3d6; border: 2px dashed #f0b95a; border-radius: 14px; padding: 8px 14px; font-size: 15px; font-weight: 700; }
+
+  .stage {
+    width: 100%; max-width: 760px; background: #fff; border-radius: 28px;
+    box-shadow: 0 12px 30px rgba(210,160,90,.18); padding: 26px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+
+  /* 滑块区 */
+  .slider-panel {
+    background: #faf6ec; border-radius: 20px; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .slider-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .slider-row .name { font-weight: 700; width: 90px; }
+  .slider-row .val { font-size: 20px; font-weight: 800; width: 70px; text-align: center; }
+  input[type=range] { flex: 1; min-width: 160px; accent-color: #ff6f61; }
+
+  /* 围栏 */
+  .pen { background: #faf6ec; border: 2px dashed #d9c8a4; border-radius: 20px; padding: 16px; }
+  .pen-title { font-size: 15px; color: #9a8770; margin-bottom: 10px; }
+  .animal-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+  .animal-row + .animal-row { margin-top: 10px; }
+  .unit { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .unit .emoji { font-size: 22px; line-height: 1; }
+  .unit.small .emoji { font-size: 16px; }
+  .feet { display: flex; gap: 3px; }
+  .feet i { width: 4px; height: 6px; border-radius: 2px; display: block; }
+  .unit.rabbit .feet i { background: #d98a5a; }
+  .unit.chicken .feet i { background: #e8a33d; }
+  .unit.small .feet i { width: 3px; height: 5px; }
+
+  /* 数据条 */
+  .calc-line {
+    background: #f4f0e6; border-radius: 14px; padding: 12px 18px;
+    font-family: "Consolas", monospace; font-size: 17px; text-align: center;
+    line-height: 1.7;
+  }
+  .calc-line b { color: #ff6f61; }
+  .stats { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  .stat { border-radius: 16px; padding: 14px 22px; text-align: center; background: #f4f0e6; min-width: 150px; }
+  .stat .label { font-size: 14px; color: #8a7560; }
+  .stat .num { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .stat.ok { background: #e8f7e6; }
+  .stat.bad { background: #ffeaea; }
+
+  .feedback { text-align: center; font-size: 18px; font-weight: 800; min-height: 30px; }
+  .feedback.wrong { color: #e06060; }
+  .feedback.right { color: #35a853; }
+
+  .controls { display: flex; gap: 16px; justify-content: center; }
+  button { border: none; border-radius: 999px; padding: 12px 26px; font-size: 17px; font-weight: 700; cursor: pointer; transition: transform .15s; }
+  button:active { transform: scale(.96); }
+  #btnReset { background: #f1e8da; color: #6b573f; }
+
+  .tip-box { background: #fff3d6; border: 2px dashed #f0b95a; border-radius: 18px; padding: 14px 18px; font-size: 16px; line-height: 1.7; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>🐔🐰 鸡兔同笼 · 动手摆一摆</h1>
+  <p class="subtitle">拖动滑块改变兔子数量，看看脚数什么时候正好是 94</p>
+
+  <div class="question">
+    <div class="q-text">笼子里有鸡和兔，一共 <b>35 个头</b>、<b>94 只脚</b>。鸡和兔各几只？</div>
+    <div class="q-tags">
+      <div class="tag">头 35 个</div>
+      <div class="tag">脚 94 只</div>
+      <div class="tag">鸡 2 只脚 🐔</div>
+      <div class="tag">兔 4 只脚 🐰</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="slider-panel">
+      <div class="slider-row">
+        <span class="name">🐰 兔子</span>
+        <input type="range" id="rabbitSlider" min="0" max="35" value="0">
+        <span class="val" id="rabbitVal">0 只</span>
+      </div>
+      <div class="slider-row">
+        <span class="name">🐔 鸡</span>
+        <span style="flex:1;color:#9a8770;font-size:14px;">（头数一共 35 个，鸡的数量自动算出来）</span>
+        <span class="val" id="chickenVal">35 只</span>
+      </div>
+    </div>
+
+    <div class="pen">
+      <div class="pen-title">🏠 笼子里的图案（每只都带着脚）</div>
+      <div class="animal-row" id="rabbitRow"></div>
+      <div class="animal-row" id="chickenRow"></div>
+    </div>
+
+    <div class="calc-line" id="calcLine"></div>
+
+    <div class="stats">
+      <div class="stat" id="headStat">
+        <div class="label">头的总数</div>
+        <div class="num" id="headNum">35</div>
+      </div>
+      <div class="stat" id="footStat">
+        <div class="label">脚的总数（目标 94）</div>
+        <div class="num" id="footNum">70</div>
+      </div>
+    </div>
+
+    <div class="feedback wrong" id="feedback">拖一拖滑块，试试脚数能不能对上 94～</div>
+
+    <div class="controls">
+      <button id="btnReset">↺ 重新摆</button>
+    </div>
+
+    <div class="tip-box">
+      💡 你拖动的每一次，都是在<b>试一种可能</b>：兔子几只、鸡几只，算算脚对不对。
+      把所有可能都试一遍，答案自然就出来啦。
+    </div>
+  </div>
+
+<script>
+  const HEAD = 35, FOOT = 94;
+  const slider = document.getElementById('rabbitSlider');
+  const rabbitVal = document.getElementById('rabbitVal');
+  const chickenVal = document.getElementById('chickenVal');
+  const rabbitRow = document.getElementById('rabbitRow');
+  const chickenRow = document.getElementById('chickenRow');
+  const footNum = document.getElementById('footNum');
+  const footStat = document.getElementById('footStat');
+  const calcLine = document.getElementById('calcLine');
+  const feedback = document.getElementById('feedback');
+
+  function drawAnimals(row, emoji, count, feetCount, cls) {
+    row.innerHTML = '';
+    const small = count > 18;
+    for (let i = 0; i < count; i++) {
+      const u = document.createElement('div');
+      u.className = 'unit ' + cls + (small ? ' small' : '');
+      const e = document.createElement('span');
+      e.className = 'emoji'; e.textContent = emoji;
+      const f = document.createElement('div'); f.className = 'feet';
+      for (let k = 0; k < feetCount; k++) f.appendChild(document.createElement('i'));
+      u.appendChild(e); u.appendChild(f);
+      row.appendChild(u);
+    }
+  }
+
+  function render() {
+    const rabbit = Number(slider.value);
+    const chicken = HEAD - rabbit;
+    const feet = 4 * rabbit + 2 * chicken;
+
+    rabbitVal.textContent = rabbit + ' 只';
+    chickenVal.textContent = chicken + ' 只';
+    footNum.textContent = feet;
+    calcLine.innerHTML =
+      `4 × 兔(${rabbit}) + 2 × 鸡(${chicken}) = ${4 * rabbit} + ${2 * chicken} = <b>${feet}</b> 只脚`;
+    drawAnimals(rabbitRow, '🐰', rabbit, 4, 'rabbit');
+    drawAnimals(chickenRow, '🐔', chicken, 2, 'chicken');
+
+    if (feet === FOOT) {
+      footStat.classList.remove('bad'); footStat.classList.add('ok');
+      feedback.textContent = `🎉 正好！兔 ${rabbit} 只、鸡 ${chicken} 只，脚一共 ${feet} 只！`;
+      feedback.className = 'feedback right';
+    } else {
+      footStat.classList.remove('ok'); footStat.classList.add('bad');
+      const diff = feet - FOOT;
+      feedback.textContent = diff > 0
+        ? `脚多了 ${diff} 只，兔子再多啦，往回拖一点～`
+        : `脚少了 ${-diff} 只，兔子再多点试试～`;
+      feedback.className = 'feedback wrong';
+    }
+  }
+
+  slider.addEventListener('input', render);
+  document.getElementById('btnReset').addEventListener('click', () => { slider.value = 0; render(); });
+  render();
+</script>
+</body>
+</html>

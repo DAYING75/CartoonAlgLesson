@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 百钱买百鸡 · 动手配一配</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #eaf6ec 55%, #eef6ff 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 16px 40px; color: #4a3b2a;
+  }
+  h1 { font-size: 27px; letter-spacing: 1px; margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: #9a8770; margin-bottom: 20px; }
+
+  .question {
+    width: 100%; max-width: 780px; background: #fff; border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(120,180,130,.18); padding: 20px 24px; margin-bottom: 18px;
+  }
+  .q-text { font-size: 18px; line-height: 1.8; }
+  .q-tags { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .tag { background: #eef7ee; border: 2px dashed #8cc98f; border-radius: 14px; padding: 8px 14px; font-size: 15px; font-weight: 700; }
+
+  .stage {
+    width: 100%; max-width: 780px; background: #fff; border-radius: 28px;
+    box-shadow: 0 12px 30px rgba(120,180,130,.18); padding: 26px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+
+  .sliders { display: flex; flex-direction: column; gap: 14px; background: #faf6ec; border-radius: 20px; padding: 18px 20px; }
+  .slider-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .slider-row .name { font-weight: 700; width: 100px; }
+  .slider-row .val { font-size: 19px; font-weight: 800; width: 90px; text-align: center; }
+  input[type=range] { flex: 1; min-width: 150px; accent-color: #5cb85c; }
+
+  .pen { background: #faf6ec; border: 2px dashed #d9c8a4; border-radius: 20px; padding: 16px; }
+  .pen-title { font-size: 15px; color: #9a8770; margin-bottom: 10px; }
+  .animal-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; align-items: center; }
+  .animal-row + .animal-row { margin-top: 10px; }
+  .unit { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .unit .emoji { font-size: 20px; line-height: 1; }
+  .unit.small .emoji { font-size: 14px; }
+
+  .calc-line {
+    background: #f4f0e6; border-radius: 14px; padding: 12px 18px;
+    font-family: "Consolas", monospace; font-size: 17px; text-align: center;
+    line-height: 1.7;
+  }
+  .calc-line b { color: #3d9b57; }
+  .stats { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  .stat { border-radius: 16px; padding: 14px 22px; text-align: center; background: #f4f0e6; min-width: 160px; }
+  .stat .label { font-size: 14px; color: #8a7560; }
+  .stat .num { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .stat.ok { background: #e8f7e6; }
+  .stat.bad { background: #ffeaea; }
+
+  .feedback { text-align: center; font-size: 18px; font-weight: 800; min-height: 30px; }
+  .feedback.wrong { color: #e06060; }
+  .feedback.right { color: #35a853; }
+
+  .controls { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  button { border: none; border-radius: 999px; padding: 12px 24px; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform .15s, opacity .2s; }
+  button:active { transform: scale(.96); }
+  #btnSave { background: linear-gradient(135deg,#5cb85c,#3d9b57); color: #fff; }
+  #btnSave:disabled { opacity: .4; cursor: not-allowed; }
+  #btnReset { background: #f1e8da; color: #6b573f; }
+
+  .find-title { font-size: 15px; color: #9a8770; }
+  .find-list { display: flex; flex-wrap: wrap; gap: 10px; min-height: 34px; }
+  .found { background: #e8f7e6; color: #35a853; border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 15px; }
+
+  .tip-box { background: #fff3d6; border: 2px dashed #f0b95a; border-radius: 18px; padding: 14px 18px; font-size: 16px; line-height: 1.7; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>🐓🐔🐥 百钱买百鸡 · 动手配一配</h1>
+  <p class="subtitle">用 100 文钱正好买 100 只鸡，拖动滑块配一配，看有几种买法</p>
+
+  <div class="question">
+    <div class="q-text">公鸡 <b>5 文</b>一只，母鸡 <b>3 文</b>一只，小鸡 <b>3 只 1 文</b>。用 <b>100 文</b>正好买 <b>100 只</b>鸡，怎么买？</div>
+    <div class="q-tags">
+      <div class="tag">🐓 公鸡 5 文</div>
+      <div class="tag">🐔 母鸡 3 文</div>
+      <div class="tag">🐥 小鸡 3 只 1 文</div>
+      <div class="tag">一共 100 只 / 100 文</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="sliders">
+      <div class="slider-row">
+        <span class="name">🐓 公鸡</span>
+        <input type="range" id="gSlider" min="0" max="20" value="0">
+        <span class="val" id="gVal">0 只</span>
+      </div>
+      <div class="slider-row">
+        <span class="name">🐔 母鸡</span>
+        <input type="range" id="mSlider" min="0" max="33" value="0">
+        <span class="val" id="mVal">0 只</span>
+      </div>
+      <div class="slider-row">
+        <span class="name">🐥 小鸡</span>
+        <span style="flex:1;color:#9a8770;font-size:14px;">（只数一共 100 只，小鸡自动补出来）</span>
+        <span class="val" id="xVal">100 只</span>
+      </div>
+    </div>
+
+    <div class="pen">
+      <div class="pen-title">🛒 购物车里的鸡</div>
+      <div class="animal-row" id="gRow"></div>
+      <div class="animal-row" id="mRow"></div>
+      <div class="animal-row" id="xRow"></div>
+    </div>
+
+    <div class="calc-line" id="calcLine"></div>
+
+    <div class="stats">
+      <div class="stat" id="countStat">
+        <div class="label">总只数（目标 100）</div>
+        <div class="num" id="countNum">100</div>
+      </div>
+      <div class="stat" id="moneyStat">
+        <div class="label">总钱数（目标 100 文）</div>
+        <div class="num" id="moneyNum">—</div>
+      </div>
+    </div>
+
+    <div class="feedback wrong" id="feedback">拖一拖滑块，配出一种正好的买法～</div>
+
+    <div class="controls">
+      <button id="btnSave">⭐ 记入方案本</button>
+      <button id="btnReset">↺ 重置滑块</button>
+    </div>
+
+    <div>
+      <div class="find-title">我的方案本（公鸡 / 母鸡 / 小鸡）：</div>
+      <div class="find-list" id="findList"></div>
+    </div>
+
+    <div class="tip-box">
+      💡 先定公鸡几只，再定母鸡几只，小鸡凑够 100 只——
+      两层搭配着<b>一种一种试</b>，这就是「双重枚举」。
+    </div>
+  </div>
+
+<script>
+  const TOTAL = 100;
+  const gSlider = document.getElementById('gSlider');
+  const mSlider = document.getElementById('mSlider');
+  const gVal = document.getElementById('gVal');
+  const mVal = document.getElementById('mVal');
+  const xVal = document.getElementById('xVal');
+  const gRow = document.getElementById('gRow');
+  const mRow = document.getElementById('mRow');
+  const xRow = document.getElementById('xRow');
+  const moneyNum = document.getElementById('moneyNum');
+  const moneyStat = document.getElementById('moneyStat');
+  const countStat = document.getElementById('countStat');
+  const calcLine = document.getElementById('calcLine');
+  const feedback = document.getElementById('feedback');
+  const btnSave = document.getElementById('btnSave');
+  const findList = document.getElementById('findList');
+  const saved = new Set();
+
+  function draw(row, emoji, count) {
+    row.innerHTML = '';
+    const small = count > 18;
+    for (let i = 0; i < count; i++) {
+      const u = document.createElement('div');
+      u.className = 'unit' + (small ? ' small' : '');
+      const e = document.createElement('span');
+      e.className = 'emoji'; e.textContent = emoji;
+      u.appendChild(e); row.appendChild(u);
+    }
+  }
+
+  function render() {
+    const g = Number(gSlider.value);
+    const m = Number(mSlider.value);
+    const x = TOTAL - g - m;
+
+    gVal.textContent = g + ' 只';
+    mVal.textContent = m + ' 只';
+    xVal.textContent = x + ' 只';
+    draw(gRow, '🐓', g);
+    draw(mRow, '🐔', m);
+    draw(xRow, '🐥', x);
+    countStat.classList.remove('bad', 'ok'); countStat.classList.add('ok');
+    document.getElementById('countNum').textContent = TOTAL;
+    const gCost = 5 * g, mCost = 3 * m;
+
+    // 小鸡不能是负数，也得是 3 的倍数
+    if (x < 0) {
+      moneyNum.textContent = '—';
+      moneyStat.classList.remove('ok'); moneyStat.classList.add('bad');
+      calcLine.innerHTML = `公 ${g} + 母 ${m} 已经超过 100 只，小鸡数量不够啦`;
+      feedback.textContent = '鸡的总数超过 100 啦，把公鸡或母鸡减少一点～';
+      feedback.className = 'feedback wrong';
+      btnSave.disabled = true;
+      return;
+    }
+
+    const chickenOk = x % 3 === 0;
+    const money = 5 * g + 3 * m + (chickenOk ? x / 3 : 0);
+
+    if (!chickenOk) {
+      moneyNum.textContent = money + ' 文';
+      moneyStat.classList.remove('ok'); moneyStat.classList.add('bad');
+      calcLine.innerHTML =
+        `5 × 公(${g}) + 3 × 母(${m}) + 小鸡(${x}) ÷ 3 = ${gCost} + ${mCost} + ？（小鸡 ${x} 不是 3 的倍数）`;
+      feedback.textContent = `小鸡 ${x} 只，得是 3 的倍数才行，再调一调～`;
+      feedback.className = 'feedback wrong';
+      btnSave.disabled = true;
+      return;
+    }
+
+    moneyNum.textContent = money + ' 文';
+    calcLine.innerHTML =
+      `5 × 公(${g}) + 3 × 母(${m}) + 小鸡(${x}) ÷ 3 = ${gCost} + ${mCost} + ${x / 3} = <b>${money}</b> 文`;
+
+    if (money === TOTAL) {
+      moneyStat.classList.remove('bad'); moneyStat.classList.add('ok');
+      feedback.textContent = `🎉 正好！公鸡 ${g} 只、母鸡 ${m} 只、小鸡 ${x} 只，共 100 只、100 文！`;
+      feedback.className = 'feedback right';
+      btnSave.disabled = saved.has(`${g},${m},${x}`);
+    } else {
+      moneyStat.classList.remove('ok'); moneyStat.classList.add('bad');
+      const diff = money - TOTAL;
+      feedback.textContent = diff > 0 ? `钱多了 ${diff} 文，减少点贵的鸡～` : `钱少了 ${-diff} 文，再添点鸡～`;
+      feedback.className = 'feedback wrong';
+      btnSave.disabled = true;
+    }
+  }
+
+  btnSave.addEventListener('click', () => {
+    const g = Number(gSlider.value), m = Number(mSlider.value), x = TOTAL - g - m;
+    const key = `${g},${m},${x}`;
+    if (x >= 0 && x % 3 === 0 && 5 * g + 3 * m + x / 3 === TOTAL && !saved.has(key)) {
+      saved.add(key);
+      const el = document.createElement('div');
+      el.className = 'found';
+      el.textContent = `公 ${g} · 母 ${m} · 小 ${x}`;
+      findList.appendChild(el);
+      render();
+    }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    gSlider.value = 0; mSlider.value = 0; render();
+  });
+
+  gSlider.addEventListener('input', render);
+  mSlider.addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>

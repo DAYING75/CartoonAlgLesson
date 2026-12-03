@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>循环结构 · 算法启蒙</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef2 55%, #eef6ff 100%);
+    color: #3a332a;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 36px 16px 50px;
+  }
+  .wrap { width: 100%; max-width: 720px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 32px; letter-spacing: 2px; margin-bottom: 10px; }
+  header p { font-size: 16px; color: #8a7d68; }
+
+  .intro {
+    background: #fff; border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(120,150,200,.15);
+    padding: 28px 28px; margin-bottom: 22px;
+  }
+  .intro p {
+    font-size: 17px; line-height: 1.9; color: #4a4238;
+  }
+  .intro p + p { margin-top: 12px; }
+
+  /* 循环流程图 */
+  .diagram { margin: 26px auto 6px; max-width: 420px; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .legend {
+    display: flex; gap: 22px; justify-content: center; flex-wrap: wrap;
+    margin-top: 14px; font-size: 15px; font-weight: 700;
+  }
+  .legend .no { color: #a03d5c; }
+  .legend .yes { color: #9a7420; }
+
+  .action { text-align: center; margin-top: 28px; }
+  .btn {
+    display: inline-block; text-decoration: none;
+    background: linear-gradient(135deg, #e06a8a, #c8456f); color: #fff;
+    border-radius: 999px; padding: 15px 34px; font-size: 18px; font-weight: 800;
+    box-shadow: 0 8px 18px rgba(200,69,111,.3);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(200,69,111,.4); }
+  .hint { margin-top: 14px; font-size: 14px; color: #9a8770; }
+
+  footer { text-align: center; margin-top: 36px; font-size: 14px; color: #9a8770; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔁 循环结构</h1>
+    <p>算法启蒙 · 循环课</p>
+  </header>
+
+  <div class="intro">
+    <p>有些动作要一遍又一遍地做：比如画一排 8 朵小花、给每个格子涂色、把同一句话重复说几遍。如果每次都单独写一步，步骤会又长又乱。</p>
+    <p>把重复的动作包在一起，告诉计算机「重复几遍」或者「一直做到做完」，这就是循环结构。本课先认识最基础的循环：同样的动作反复执行，达到次数就停下。顺序、选择在前面已经学过，循环能让步骤更省事。</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 360 430" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#8a7560"/>
+          </marker>
+          <marker id="arrowPink" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#e08aa0"/>
+          </marker>
+        </defs>
+
+        <!-- 开始 -->
+        <rect x="130" y="14" width="100" height="42" rx="21"
+              fill="#e8f7e6" stroke="#7cc97a" stroke-width="2.5"/>
+        <text x="180" y="36" text-anchor="middle" dominant-baseline="middle"
+              font-size="16" font-weight="800" fill="#2f7a37">开始</text>
+
+        <!-- 开始 → 动作 -->
+        <line x1="180" y1="56" x2="180" y2="92" stroke="#8a7560" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- 循环体（重复动作） -->
+        <rect x="86" y="96" width="188" height="80" rx="18"
+              fill="#ffeef2" stroke="#e08aa0" stroke-width="2.5"/>
+        <text x="180" y="118" text-anchor="middle" dominant-baseline="middle"
+              font-size="17" font-weight="800" fill="#a03d5c">🔁</text>
+        <text x="180" y="150" text-anchor="middle" dominant-baseline="middle"
+              font-size="18" fill="#a03d5c">连续重复执行的动作</text>
+
+        <!-- 动作 → 判断 -->
+        <line x1="180" y1="176" x2="180" y2="210" stroke="#8a7560" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- 判断菱形 -->
+        <polygon points="180,214 256,248 180,282 104,248"
+                 fill="#f1e8da" stroke="#e0d3bd" stroke-width="2.5"/>
+        <text x="180" y="248" text-anchor="middle" dominant-baseline="middle"
+              font-size="15" font-weight="800" fill="#6b573f">做完了吗？</text>
+
+        <!-- 否：绕回动作（回环） -->
+        <path d="M104,248 L44,248 L44,136 L86,136"
+              fill="none" stroke="#e08aa0" stroke-width="2.5" marker-end="url(#arrowPink)"/>
+        <text x="62" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#a03d5c">否</text>
+
+        <!-- 是：向下到结束 -->
+        <line x1="180" y1="282" x2="180" y2="356" stroke="#8a7560" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <text x="196" y="318" text-anchor="start" font-size="14" font-weight="800" fill="#9a7420">是</text>
+
+        <!-- 结束 -->
+        <rect x="130" y="360" width="100" height="42" rx="21"
+              fill="#fff3d6" stroke="#f0b95a" stroke-width="2.5"/>
+        <text x="180" y="382" text-anchor="middle" dominant-baseline="middle"
+              font-size="16" font-weight="800" fill="#9a7420">结束</text>
+      </svg>
+
+      <div class="legend">
+        <span class="no">↺ 否：没做完，回到动作再来一遍</span>
+        <span class="yes">↓ 是：做完了，走向结束</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action">
+    <a class="btn" href="https://studio.code.org/cn/courses/express-2025/units/1/lessons/12/levels/2" target="_blank" rel="noopener">▶ 开始练习</a>
+    <div class="hint">练习将在新标签页打开</div>
+  </div>
+
+  <footer>循环结构：重复同样的动作，达到次数或满足条件就停下。</footer>
+</div>
+</body>
+</html>

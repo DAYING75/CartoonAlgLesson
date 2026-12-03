@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法启蒙动画课 · 初阶10讲</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #4a3b2a;
+    --muted: #9a8770;
+    --orange: #ff8a3d;
+    --red: #ff6f61;
+    --green: #3d9b57;
+    --card: #ffffff;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef2 52%, #eef6ff 100%);
+    padding-bottom: 60px;
+  }
+
+  /* ===== 顶部 Hero ===== */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 54px 20px 40px;
+    overflow: hidden;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: #fff;
+    color: #e0703a;
+    font-size: 14px; font-weight: 800;
+    border-radius: 999px;
+    padding: 7px 18px;
+    box-shadow: 0 6px 16px rgba(210,160,90,.18);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: 42px;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #ff8a3d, #ff6f61 55%, #8f7bf0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero h1 .h1-emoji {
+    -webkit-text-fill-color: initial;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+  .hero p.sub {
+    font-size: 18px;
+    color: #7a6750;
+    max-width: 680px;
+    margin: 0 auto 24px;
+    line-height: 1.8;
+  }
+  .hero-features {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+  }
+  .hero-features .f {
+    background: rgba(255,255,255,.85);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-size: 15px; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(210,160,90,.14);
+  }
+  .float-emoji { position: absolute; font-size: 34px; opacity: .55; animation: floaty 5s ease-in-out infinite; pointer-events: none; }
+  .fe1 { top: 18%; left: 8%; animation-delay: 0s; }
+  .fe2 { top: 30%; right: 9%; animation-delay: 1.2s; }
+  .fe3 { bottom: 12%; left: 14%; animation-delay: 2.1s; font-size: 28px; }
+  .fe4 { bottom: 18%; right: 15%; animation-delay: .6s; font-size: 28px; }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-16px) rotate(6deg); } }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+
+  /* ===== 课程介绍 ===== */
+  .intro {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(210,160,90,.16);
+    padding: 22px 28px;
+    font-size: 16px;
+    line-height: 1.9;
+    color: #6b573f;
+    margin-bottom: 34px;
+  }
+  .intro b { color: #ff6f61; }
+
+  .list-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+  }
+  .list-head h2 { font-size: 24px; }
+  .list-head .tip { font-size: 14px; color: var(--muted); }
+
+  /* ===== 课程卡片：一个独占一行 ===== */
+  .lesson-list { display: flex; flex-direction: column; gap: 16px; }
+  .lesson-card {
+    display: flex; align-items: center; gap: 18px;
+    width: 100%;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 18px 22px;
+    text-decoration: none;
+    color: var(--ink);
+    box-shadow: 0 8px 22px rgba(210,160,90,.14);
+    border: 2px solid transparent;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    opacity: 0; transform: translateY(18px);
+  }
+  .lesson-card.in { opacity: 1; transform: translateY(0); }
+  a.lesson-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(210,160,90,.24); border-color: #ffd9a8; }
+  .lesson-card.disabled { cursor: not-allowed; background: #faf7f1; }
+
+  .lesson-no {
+    flex-shrink: 0;
+    width: 58px; height: 58px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; color: #fff;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.12);
+  }
+  .g1 { background: linear-gradient(135deg,#7fb4f0,#5b8def); }
+  .g2 { background: linear-gradient(135deg,#ffb066,#ff8a3d); }
+  .g3 { background: linear-gradient(135deg,#b39df0,#8f7bf0); }
+
+  .lesson-icon { flex-shrink: 0; font-size: 34px; width: 44px; text-align: center; }
+
+  .lesson-body { flex: 1; min-width: 0; }
+  .lesson-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .lesson-tag {
+    font-size: 12px; font-weight: 700; color: #fff;
+    border-radius: 999px; padding: 3px 11px;
+  }
+  .tag-base { background: #5b8def; }
+  .tag-method { background: #ff8a3d; }
+  .tag-sort { background: #8f7bf0; }
+  .lesson-desc { font-size: 15px; color: #7a6750; line-height: 1.7; margin-top: 5px; }
+  .lesson-key { font-size: 13px; color: #b09a7e; margin-top: 6px; }
+
+  .lesson-side { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .status { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 4px 12px; }
+  .status.online { background: #e6f7ec; color: #2f9e57; }
+  .status.soon { background: #efece6; color: #a99a83; }
+  .go {
+    font-size: 15px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg,#ff9a3d,#ff6f61);
+    border-radius: 999px; padding: 10px 20px; white-space: nowrap;
+    transition: transform .15s;
+  }
+  a.lesson-card:hover .go { transform: translateX(4px); }
+  .go.muted { background: #d8d1c4; color: #fff; }
+
+  /* ===== 底部学习建议 ===== */
+  .advice {
+    margin-top: 36px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 10px 24px rgba(210,160,90,.14);
+    padding: 24px 28px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  .advice .item { display: flex; gap: 12px; align-items: flex-start; }
+  .advice .ic { font-size: 26px; flex-shrink: 0; }
+  .advice .t { font-size: 15px; line-height: 1.8; color: #6b573f; }
+  .advice .t b { color: #ff6f61; }
+  footer { text-align: center; margin-top: 34px; font-size: 13px; color: #b09a7e; }
+
+  /* ===== Toast ===== */
+  #toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px);
+    background: rgba(74,59,42,.94); color: #fff;
+    padding: 13px 24px; border-radius: 999px; font-size: 15px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+    z-index: 99; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    .hero h1 { font-size: 32px; }
+    .hero p.sub { font-size: 16px; }
+    .lesson-card { flex-wrap: wrap; gap: 12px; padding: 16px; }
+    .lesson-no { width: 48px; height: 48px; font-size: 20px; border-radius: 14px; }
+    .lesson-icon { font-size: 28px; width: 36px; }
+    .lesson-body { flex-basis: calc(100% - 110px); }
+    .lesson-side { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+    .advice { grid-template-columns: 1fr; }
+    .float-emoji { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Hero ===== -->
+  <header class="hero">
+    <span class="float-emoji fe1">🐰</span>
+    <span class="float-emoji fe2">🔐</span>
+    <span class="float-emoji fe3">🔁</span>
+    <span class="float-emoji fe4">🌻</span>
+    <div class="hero-badge">0 代码 · 动画启蒙 · 思维开拓</div>
+    <h1><span class="h1-emoji">🐰</span> 算法启蒙动画课</h1>
+    <p class="sub">初阶 10 讲 · 用动画故事和可操作的小实验，带孩子在「点一点、试一试」中看懂算法是怎么思考的。</p>
+    <div class="hero-features">
+      <span class="f">🎬 动画演示</span>
+      <span class="f">🎮 动手操作</span>
+      <span class="f">🧠 思维启蒙</span>
+      <span class="f">📝 练习巩固</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+
+    <!-- ===== 课程列表（一个独占一行） ===== -->
+    <div class="list-head">
+      <h2>📚 初阶课程 · 10 讲</h2>
+      <span class="tip">建议按 01 → 10 顺序学习，效果更好</span>
+    </div>
+
+    <div class="lesson-list" id="lessonList">
+
+      <!-- 01 顺序结构 -->
+      <a class="lesson-card" href="L01_sequence\index.html">
+        <div class="lesson-no g1">01</div>
+        <div class="lesson-icon">⬇️</div>
+        <div class="lesson-body">
+          <div class="lesson-title">顺序结构 <span class="lesson-tag tag-base">基础结构</span></div>
+          <div class="lesson-desc">一步接一步，从起点走到结束，步骤的先后顺序不能乱。</div>
+          <div class="lesson-key">关键词：顺序执行 · 流程 · 第一步到最后一步</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status online">已上线</span>
+          <span class="go">开始学习 ➜</span>
+        </div>
+      </a>
+
+      <!-- 02 循环结构 -->
+      <a class="lesson-card" href="L02_loop\index.html">
+        <div class="lesson-no g1">02</div>
+        <div class="lesson-icon">🔁</div>
+        <div class="lesson-body">
+          <div class="lesson-title">循环结构 <span class="lesson-tag tag-base">基础结构</span></div>
+          <div class="lesson-desc">重复做同一件事，直到满足停止条件，不用把步骤写很多遍。</div>
+          <div class="lesson-key">关键词：重复执行 · 次数 · 直到结束</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status online">已上线</span>
+          <span class="go">开始学习 ➜</span>
+        </div>
+      </a>
+
+      <!-- 03 分支结构 -->
+      <a class="lesson-card" href="L03_branch\index.html">
+        <div class="lesson-no g1">03</div>
+        <div class="lesson-icon">🔀</div>
+        <div class="lesson-body">
+          <div class="lesson-title">分支结构 <span class="lesson-tag tag-base">基础结构</span></div>
+          <div class="lesson-desc">遇到判断就分岔：满足条件走这条路，不满足就走另一条路。</div>
+          <div class="lesson-key">关键词：条件判断 · 如果…就… · 二选一</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status online">已上线</span>
+          <span class="go">开始学习 ➜</span>
+        </div>
+      </a>
+
+      
+
+      <!-- 04 枚举法 -->
+      <a class="lesson-card" href="L04_meiju\index.html">
+        <div class="lesson-no g2">04</div>
+        <div class="lesson-icon">🔐</div>
+        <div class="lesson-body">
+          <div class="lesson-title">枚举法（一一尝试） <span class="lesson-tag tag-method">经典方法</span></div>
+          <div class="lesson-desc">把所有可能一个一个试过去，不遗漏、不重复，找出正确答案。</div>
+          <div class="lesson-key">关键词：一一尝试 · 穷举 · 密码锁 / 鸡兔同笼</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status online">已上线</span>
+          <span class="go">开始学习 ➜</span>
+        </div>
+      </a>
+
+      <!-- 05 递推法 -->
+      <a class="lesson-card" href="L05_ditui\index.html">
+        <div class="lesson-no g2">05</div>
+        <div class="lesson-icon">🐰</div>
+        <div class="lesson-body">
+          <div class="lesson-title">递推法（从前面推出后面） <span class="lesson-tag tag-method">经典方法</span></div>
+          <div class="lesson-desc">从前面已经知道的结果，一步步推出后面的答案，如兔子繁殖、爬楼梯。</div>
+          <div class="lesson-key">关键词：前项推后项 · 斐波那契 · 递推公式</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status online">已上线</span>
+          <span class="go">开始学习 ➜</span>
+        </div>
+      </a>
+
+      <!-- 06 二分法 -->
+      <div class="lesson-card disabled" data-title="二分法（对半猜、快速缩小范围）">
+        <div class="lesson-no g2">06</div>
+        <div class="lesson-icon">🔍</div>
+        <div class="lesson-body">
+          <div class="lesson-title">二分法（对半猜、快速缩小范围） <span class="lesson-tag tag-method">经典方法</span></div>
+          <div class="lesson-desc">每次猜中间的数、砍掉一半范围，用最少的次数快速找到答案。</div>
+          <div class="lesson-key">关键词：对半猜 · 查找 · 每次缩小一半</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status soon">即将上线</span>
+          <span class="go muted">敬请期待</span>
+        </div>
+      </div>
+
+      <!-- 07 递归 -->
+      <div class="lesson-card disabled" data-title="递归">
+        <div class="lesson-no g2">07</div>
+        <div class="lesson-icon">🗯️</div>
+        <div class="lesson-body">
+          <div class="lesson-title">递归 <span class="lesson-tag tag-method">经典方法</span></div>
+          <div class="lesson-desc">把大问题拆成同样的小问题，像套娃一样一层层解决，再层层返回。</div>
+          <div class="lesson-key">关键词：自己调用自己 · 汉诺塔 · 终止条件</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status soon">即将上线</span>
+          <span class="go muted">敬请期待</span>
+        </div>
+      </div>
+
+      <!-- 08 排序 选择/插入 -->
+      <div class="lesson-card disabled" data-title="排序算法 —— 选择、插入">
+        <div class="lesson-no g3">08</div>
+        <div class="lesson-icon">🃏</div>
+        <div class="lesson-body">
+          <div class="lesson-title">排序算法 —— 选择、插入 <span class="lesson-tag tag-sort">排序算法</span></div>
+          <div class="lesson-desc">选择：每次挑最小的放到前面；插入：像理扑克牌一样把数插到位。</div>
+          <div class="lesson-key">关键词：选择排序 · 插入排序 · 比较与交换</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status soon">即将上线</span>
+          <span class="go muted">敬请期待</span>
+        </div>
+      </div>
+
+      <!-- 09 排序 冒泡/基数 -->
+      <div class="lesson-card disabled" data-title="排序算法 —— 冒泡、基数">
+        <div class="lesson-no g3">09</div>
+        <div class="lesson-icon">🫧</div>
+        <div class="lesson-body">
+          <div class="lesson-title">排序算法 —— 冒泡、基数 <span class="lesson-tag tag-sort">排序算法</span></div>
+          <div class="lesson-desc">冒泡：大的数像气泡一样慢慢往上冒；基数：按个位、十位分组来排。</div>
+          <div class="lesson-key">关键词：冒泡排序 · 基数排序 · 相邻比较</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status soon">即将上线</span>
+          <span class="go muted">敬请期待</span>
+        </div>
+      </div>
+
+      <!-- 10 排序 快速/计数 -->
+      <div class="lesson-card disabled" data-title="排序算法 —— 快速、计数">
+        <div class="lesson-no g3">10</div>
+        <div class="lesson-icon">⚡</div>
+        <div class="lesson-body">
+          <div class="lesson-title">排序算法 —— 快速、计数 <span class="lesson-tag tag-sort">排序算法</span></div>
+          <div class="lesson-desc">快速：选一个基准把数分成两边；计数：数一数每个数出现了几次。</div>
+          <div class="lesson-key">关键词：快速排序 · 计数排序 · 分而治之</div>
+        </div>
+        <div class="lesson-side">
+          <span class="status soon">即将上线</span>
+          <span class="go muted">敬请期待</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== 学习建议 ===== 
+    <section class="advice">
+      <div class="item">
+        <span class="ic">🧭</span>
+        <div class="t"><b>学习顺序：</b>先学 01–03 三大基础结构，再学 04–07 经典算法思想，最后进入 08–10 排序专题。</div>
+      </div>
+      <div class="item">
+        <span class="ic">🎬</span>
+        <div class="t"><b>每讲节奏：</b>先看动画演示建立直觉，再动手操作试一试，最后用选择题检验理解。</div>
+      </div>
+      <div class="item">
+        <span class="ic">👨‍🏫</span>
+        <div class="t"><b>适合人群：</b>三四年级零基础学生，或准备 CSP-J / GESP 竞赛的启蒙学员。</div>
+      </div>
+      <div class="item">
+        <span class="ic">💡</span>
+        <div class="t"><b>教学提示：</b>不追求背代码，重点是让孩子说清楚「每一步在做什么、为什么这样做」。</div>
+      </div>
+    </section>
+  -->
+    <footer>算法启蒙动画课 · 0 代码 · 让思维看得见</footer>
+  </main>
+
+  <div id="toast"></div>
+
+<script>
+  // 卡片进入动画
+  const cards = document.querySelectorAll('.lesson-card');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('in'), i * 70);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  cards.forEach(c => io.observe(c));
+
+  // 未上线课程点击提示
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  document.querySelectorAll('.lesson-card.disabled').forEach(card => {
+    card.addEventListener('click', () => {
+      const name = card.dataset.title || '这节课';
+      toast.textContent = `《${name}》正在制作中，敬请期待～`;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+  });
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
